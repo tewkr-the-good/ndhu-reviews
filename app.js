@@ -58,9 +58,48 @@
     setTimeout(() => el.remove(), 3500);
   }
 
-  // Data loading
+  // Data loading & localStorage cache (15 min TTL to save Supabase egress)
+  const COURSES_CACHE_KEY = 'ndhu-courses-cache-v1';
+  const COURSES_CACHE_TTL = 15 * 60 * 1000;
+
+  function readCoursesCache() {
+    try {
+      const raw = localStorage.getItem(COURSES_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.courses) || !parsed.courses.length) return null;
+      if (Date.now() - (parsed.ts || 0) > COURSES_CACHE_TTL) return null;
+      return parsed.courses.map(c => ({ ...c, reviews: [] }));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveCoursesCache(list) {
+    try {
+      const compact = list.map(c => ({
+        id: c.id,
+        name: c.name,
+        teacher: c.teacher,
+        department: c.department,
+        reviewCount: c.reviewCount,
+        avgRecommend: c.avgRecommend,
+        avgHard: c.avgHard,
+      }));
+      localStorage.setItem(COURSES_CACHE_KEY, JSON.stringify({ ts: Date.now(), courses: compact }));
+    } catch (e) {
+      // Ignore storage quota or private browsing errors
+    }
+  }
+
   async function loadData() {
     if (supabase) {
+      const cached = readCoursesCache();
+      if (cached) {
+        courses = cached;
+        console.log(`Loaded ${courses.length} courses from cache`);
+        return;
+      }
       try {
         let all = [];
         let from = 0;
@@ -82,6 +121,7 @@
             avgHard: c.avg_difficulty ? +c.avg_difficulty : null,
             reviews: [],
           }));
+          saveCoursesCache(courses);
           console.log(`Loaded ${courses.length} courses from Supabase`);
           return;
         }
@@ -165,6 +205,7 @@
             avgRecommend: data.avg_recommend ? +data.avg_recommend : null,
             avgHard: data.avg_difficulty ? +data.avg_difficulty : null,
           };
+          saveCoursesCache(courses);
         }
       }
     } catch (e) {
@@ -1405,9 +1446,19 @@
           toast('僅限 @' + CFG.allowedDomain + ' 帳號登入', 'error');
         }
       }
-      supabase.auth.onAuthStateChange((event, session) => {
-        user = session?.user || null;
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        const nextUser = session?.user || null;
+        if (nextUser && CFG.allowedDomain && !(nextUser.email || '').endsWith('@' + CFG.allowedDomain)) {
+          await supabase.auth.signOut();
+          user = null;
+          toast('僅限 @' + CFG.allowedDomain + ' 帳號登入', 'error');
+        } else {
+          user = nextUser;
+        }
         updateAuthUI();
+        if (courses.length > 0 && (event === 'SIGNED_IN' || event === 'SIGNED_OUT')) {
+          route();
+        }
       });
     }
 
