@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>東華課程評價</title>
+<title>東華推課高清無碼 · 國立東華大學</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,12 +15,20 @@
 <nav class="navbar" id="navbar">
   <div class="nav-inner">
     <a href="#/" class="nav-logo">
-      <span class="logo-icon">📚</span>
-      <span class="logo-text">東華課程評價</span>
+      <span class="logo-mark">TWERK</span>
+      <span class="logo-text">東華推課高清無碼</span>
     </a>
+    <div class="nav-search" id="nav-search-wrap">
+      <svg class="icon nav-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input class="nav-search-input" id="nav-search-input" type="text" placeholder="搜尋課名、老師或系所...">
+    </div>
     <div class="nav-actions">
-      <button class="btn-icon" id="theme-toggle" title="切換深色模式">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m-8-9H3m18 0h-1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+      <a href="#/add" class="btn btn-outline btn-sm nav-write-btn">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>寫評論</span>
+      </a>
+      <button class="btn-icon" id="theme-toggle" title="切換深色模式" aria-label="切換深色模式">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m-8-9H3m18 0h-1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
       </button>
       <div id="auth-area">
         <button class="btn btn-primary btn-sm" id="login-btn" onclick="handleLogin()">登入</button>
@@ -31,7 +42,7 @@
 <nav class="mobile-nav" id="mobile-nav">
   <a href="#/" class="mobile-nav-item active" data-page="home">
     <svg class="icon" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-    <span>首頁</span>
+    <span>看板</span>
   </a>
   <a href="#/search" class="mobile-nav-item" data-page="search">
     <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
