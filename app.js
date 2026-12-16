@@ -638,13 +638,27 @@
       app.innerHTML = '<div class="container-narrow empty-state"><p>找不到課程</p></div>';
       return;
     }
+    const reviews = supabase ? await loadCourseReviews(id) : (course.reviews || []);
+    course.reviews = reviews;
+
+    // Recompute live course averages from fetched reviews so header & home cache stay in sync
+    if (supabase) {
+      const recNums = reviews.map(r => letterToNum(r.recommend)).filter(Boolean);
+      const diffNums = reviews.map(r => letterToNum(r.hard)).filter(Boolean);
+      const nextRec = recNums.length ? Math.round((recNums.reduce((s, v) => s + v, 0) / recNums.length) * 10) / 10 : null;
+      const nextDiff = diffNums.length ? Math.round((diffNums.reduce((s, v) => s + v, 0) / diffNums.length) * 10) / 10 : null;
+      if (course.reviewCount !== reviews.length || course.avgRecommend !== nextRec || course.avgHard !== nextDiff) {
+        course.reviewCount = reviews.length;
+        course.avgRecommend = nextRec;
+        course.avgHard = nextDiff;
+        saveCoursesCache(courses);
+      }
+    }
+
     const rec = course.avgRecommend;
     const diff = course.avgHard;
     const recN = rec ? Math.round(rec) : 0;
     const diffN = diff ? Math.round(diff) : 0;
-
-    const reviews = supabase ? await loadCourseReviews(id) : (course.reviews || []);
-    if (reviews.length) course.reviews = reviews;
 
     // Assign stable chronological floor numbers (oldest = B1)
     const chrono = [...reviews].sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
